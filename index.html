@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>健康小助手｜銀髮友善互動教學簡報與腳本</title>
+  <meta name="description" content="專為銀髮長輩獨立操作設計：iPhone／Android 雙版本、大字慢速國語語音、30 項健保資料清單、Gemini Notebook 下載教學與 6 大健康報告指令。" />
+  <meta property="og:title" content="健康小助手｜長輩也能自己做的健保資料整理教學" />
+  <meta property="og:description" content="大字語音一步步教學：下載健保快易通 30 項資料、一次解鎖打包，並下載免費官方 Gemini Notebook 產出健康報告。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yehwukai.github.io/health-assistant-guide/" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --reader-scale: 1;
+      --background: #f6f8f7;
+      --card: #ffffff;
+      --foreground: #14221d;
+      --muted-foreground: #4c5f58;
+      --border: #d5e0db;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e2f2ef;
+      --secondary-foreground: #0f4f49;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1715;
+        --card: #172320;
+        --foreground: #edf5f2;
+        --muted-foreground: #9fb3ac;
+        --border: #2a3c37;
+        --primary: #2dd4bf;
+        --primary-foreground: #06211d;
+        --secondary: #1e3530;
+        --secondary-foreground: #99f6e4;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+      }
+    }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    .reader-text {
+      font-size: calc(1rem * var(--reader-scale));
+      line-height: 1.75;
+    }
+    .reader-lead {
+      font-size: calc(1.125rem * var(--reader-scale));
+      line-height: 1.65;
+    }
+    .reader-title {
+      font-size: calc(1.5rem * var(--reader-scale));
+      line-height: 1.35;
+    }
+    .tap-target {
+      min-height: 48px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.09); opacity: 0.6; }
+    }
+    .hotspot-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 pb-28">
+
+  <!-- 頂部控制列 -->
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2 space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-base font-bold shrink-0">健</span>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">健康小助手｜教學簡報</h1>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">銀髮長輩獨立操作版・純本機解鎖・慢速國語語音引導</p>
+        </div>
+
+        <!-- 字級切換 -->
+        <div class="flex items-center bg-[var(--background)] border border-[var(--border)] rounded-xl p-1 shrink-0" role="group" aria-label="字體大小">
+          <button type="button" data-font="1" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold transition">標準</button>
+          <button type="button" data-font="1.15" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold transition">大字</button>
+          <button type="button" data-font="1.3" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold transition">超大</button>
+        </div>
+      </div>
+
+      <!-- 雙手機系統切換 -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-[var(--muted-foreground)] shrink-0">我的手機：</span>
+        <button type="button" id="btn-ios" class="flex-1 tap-target px-3 py-2 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <span>🍎</span><span>我是 iPhone</span>
+        </button>
+        <button type="button" id="btn-android" class="flex-1 tap-target px-3 py-2 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <span>🤖</span><span>我是 Android</span>
+        </button>
+      </div>
+
+      <!-- 主頁籤 -->
+      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="主要功能頁籤">
+        <button type="button" data-tab="slides" class="tab-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition">📖 一步步圖卡簡報</button>
+        <button type="button" data-tab="checklist" class="tab-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition">✅ 30項清單 <span id="tab-check-badge" class="ml-1 text-xs opacity-90">0/30</span></button>
+        <button type="button" data-tab="script" class="tab-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition">🎬 完整影片腳本</button>
+        <button type="button" data-tab="reports" class="tab-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition">🤖 AI 報告示範</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 頁籤 1：互動式圖卡簡報 -->
+    <section id="panel-slides" class="space-y-4">
+
+      <!-- 進度條與總覽 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span id="slide-counter" class="font-bold">第 1 步，共 9 步</span>
+          <div class="flex items-center gap-2">
+            <span id="slide-os-tag" class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">🍎 iPhone 專用畫面</span>
+            <button type="button" id="btn-share-line" class="text-xs px-2.5 py-1 rounded-full bg-[var(--success)] text-white font-bold flex items-center gap-1 hover:opacity-90">
+              <span>💬</span><span>LINE 分享</span>
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-[var(--background)] rounded-full overflow-hidden border border-[var(--border)]">
+          <div id="slide-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 11.1%"></div>
+        </div>
+        <div id="slide-dots" class="flex items-center justify-between gap-1 pt-1" aria-label="步驟快速跳轉"></div>
+      </div>
+
+      <!-- 主教學卡片 -->
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden shadow-sm">
+        <!-- 頂部標籤與標題 -->
+        <div class="p-5 pb-3 border-b border-[var(--border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="slide-badge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]">準備開始</span>
+            <span id="slide-duration" class="text-xs text-[var(--muted-foreground)] font-medium">影片建議：約 25 秒</span>
+          </div>
+          <h2 id="slide-title" class="reader-title font-bold tracking-tight">歡迎來到健康小助手，我們慢慢來</h2>
+        </div>
+
+        <!-- 慢速國語語音朗讀列 -->
+        <div class="px-5 py-3 bg-[var(--background)]/70 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btn-speak" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex items-center gap-1.5 transition hover:opacity-90">
+              <span>🔊</span><span id="speak-label">唸給我聽</span>
+            </button>
+            <button type="button" id="btn-stop-speak" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold text-sm hidden">
+              ⏹ 停止
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">語速：</span>
+            <select id="tts-rate" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--foreground)]">
+              <option value="0.7">很慢 (0.7x)</option>
+              <option value="0.82" selected>慢速 (0.82x)</option>
+              <option value="0.95">普通 (0.95x)</option>
+            </select>
+          </div>
+        </div>
+        <div id="tts-notice" class="hidden px-5 py-2 text-xs bg-[var(--warning)]/15 text-[var(--foreground)] border-b border-[var(--border)]"></div>
+
+        <!-- 視覺示意區（手機畫面 SVG） -->
+        <div class="p-5 pb-3 flex flex-col items-center">
+          <div id="slide-visual" class="w-full max-w-sm"></div>
+        </div>
+
+        <!-- 白話步驟文字 -->
+        <div class="px-5 pb-5 space-y-4">
+          <div id="slide-extra" class="hidden"></div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold text-[var(--muted-foreground)]">👉 這一步只要做：</h3>
+            <ul id="slide-points" class="space-y-2.5 reader-text"></ul>
+          </div>
+
+          <div id="slide-tip" class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] reader-text"></div>
+
+          <!-- 可折疊：此頁影片逐鏡拍攝腳本 -->
+          <details id="slide-script-box" class="rounded-2xl border border-[var(--border)] bg-[var(--background)]/60 overflow-hidden">
+            <summary class="cursor-pointer px-4 py-3 text-sm font-bold flex items-center justify-between gap-2 select-none">
+              <span>🎬 查看這一步的「影片拍攝腳本與旁白逐字稿」</span>
+              <span class="text-xs text-[var(--muted-foreground)]">展開</span>
+            </summary>
+            <div id="slide-script-content" class="px-4 pb-4 pt-2 border-t border-[var(--border)] space-y-2.5 text-sm"></div>
+          </details>
+        </div>
+      </article>
+
+      <!-- 超大上下頁按鈕 -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="btn-prev" class="tap-target py-4 px-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] font-bold text-base transition disabled:opacity-40 flex items-center justify-center gap-1.5">
+          <span>⬅️</span><span>上一步</span>
+        </button>
+        <button type="button" id="btn-next" class="tap-target py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-base transition disabled:opacity-40 flex items-center justify-center gap-1.5">
+          <span id="next-label">下一步</span><span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 頁籤 2：30 項下載檢核清單 -->
+    <section id="panel-checklist" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="reader-title font-bold">約 30 項健保資料下載清單</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-0.5">每下載完一項就點一下打勾，進度會自動幫您記在手機裡。</p>
+          </div>
+          <div class="text-right">
+            <div id="check-big-count" class="text-2xl font-bold text-[var(--primary)] tabular-nums">0 / 30</div>
+            <div class="text-xs text-[var(--muted-foreground)]">已完成項目</div>
+          </div>
+        </div>
+
+        <div class="w-full h-3.5 bg-[var(--background)] rounded-full overflow-hidden border border-[var(--border)]">
+          <div id="check-progress-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button type="button" id="filter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">全部顯示</button>
+            <button type="button" id="filter-todo" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">只看未完成</button>
+          </div>
+          <button type="button" id="btn-reset-checks" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--error)] border border-[var(--border)]">重新勾選</button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--warning)]/12 border border-[var(--warning)]/40 text-xs leading-relaxed">
+          ⚠️ <strong>溫柔提醒：</strong>這份清單整理健保快易通「下載專區」常見的約 30 筆醫藥就診類別作為核對示範，實際項目名稱與數量可能隨健保署 App 更新略有調整，請以您手機螢幕顯示為準。
+        </div>
+      </div>
+
+      <div id="checklist-groups" class="space-y-4"></div>
+    </section>
+
+    <!-- 頁籤 3：完整影片腳本 -->
+    <section id="panel-script" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="reader-title font-bold">教學影片製作總表 &amp; 逐字稿</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1">專為直式手機短片設計（9:16），已依據上方切換的 <strong id="script-os-name" class="text-[var(--foreground)]">iPhone</strong> 版本同步更新。</p>
+          </div>
+          <button type="button" id="btn-copy-all-script" class="tap-target px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold flex items-center gap-1.5 shrink-0">
+            <span>📋</span><span id="copy-script-label">複製全部旁白逐字稿</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">總片長建議</div>
+            <div class="font-bold mt-0.5 text-base" id="script-total-time">約 4 分 50 秒</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">拆成 9 段 25–40 秒短片</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">配音與字幕規範</div>
+            <div class="font-bold mt-0.5 text-base">溫柔慢速國語</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">每分鐘約 150–170 字、大字幕</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">畫面標記規範</div>
+            <div class="font-bold mt-0.5 text-base">紅圈＋停頓 2 秒</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">每次點擊前放大重點按鈕</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="script-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 頁籤 4：AI 報告示範與一鍵複製指令 -->
+    <section id="panel-reports" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-2.5">
+        <h2 class="reader-title font-bold">Gemini Notebook 6 大示範報告</h2>
+        <p class="reader-text text-[var(--muted-foreground)]">把解鎖後的資料放進 Gemini Notebook 後，只要點下面任意一張卡片的<strong>「複製指令」</strong>，再貼到對話框送出，就能產出專屬的健康報告。</p>
+        <div class="p-3.5 rounded-2xl bg-[var(--error)]/10 border border-[var(--error)]/30 text-sm leading-relaxed">
+          🩺 <strong>健康與隱私提醒：</strong>AI 整理僅供個人紀錄與就醫提問參考，<strong>不是醫療診斷</strong>。若要調整或停用任何藥物，請務必諮詢您的醫師。筆記本請保持「私人（鎖頭圖示）」。
+        </div>
+      </div>
+
+      <div id="reports-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- 底部常駐貼心求助列 -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)]">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 grid grid-cols-2 gap-3">
+      <button type="button" id="btn-open-sos" class="tap-target py-3 px-3 rounded-2xl border-2 border-[var(--warning)] bg-[var(--warning)]/15 text-[var(--foreground)] font-bold text-sm sm:text-base flex items-center justify-center gap-1.5">
+        <span>🆘</span><span>卡關救急卡</span>
+      </button>
+      <button type="button" id="btn-open-family" class="tap-target py-3 px-3 rounded-2xl bg-[var(--success)] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-1.5">
+        <span>👨‍👩‍👧</span><span>請家人幫我看</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 彈窗：卡關救急卡 -->
+  <div id="modal-sos" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] w-full max-w-xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <h3 class="text-xl font-bold">🆘 卡關救急卡</h3>
+        <button type="button" data-close="modal-sos" class="tap-target px-3 py-1.5 rounded-xl border border-[var(--border)] font-bold text-sm">關閉 ✕</button>
+      </div>
+      <div id="sos-content" class="p-5 overflow-y-auto space-y-3 reader-text"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：請家人幫我看 -->
+  <div id="modal-family" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] w-full max-w-lg max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <h3 class="text-xl font-bold">👨‍👩‍👧 請家人幫我看</h3>
+        <button type="button" data-close="modal-family" class="tap-target px-3 py-1.5 rounded-xl border border-[var(--border)] font-bold text-sm">關閉 ✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <p class="reader-text text-[var(--muted-foreground)]">沒關係，不會操作很正常！我們已經幫您寫好訊息，按下面按鈕複製後，貼到 <strong>LINE</strong> 傳給家人就可以了。</p>
+
+        <div class="space-y-2">
+          <label for="family-issue" class="text-sm font-bold block">哪裡卡住了？（可點選）</label>
+          <select id="family-issue" class="w-full tap-target px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-base">
+            <option value="不知道接下來要點哪一個按鈕">不知道接下來要點哪一個按鈕</option>
+            <option value="健保快易通找不到下載的檔案">健保快易通找不到下載的檔案</option>
+            <option value="輸入身分證字號解鎖失敗">輸入身分證字號解鎖失敗</option>
+            <option value="不知道去哪裡下載 Gemini Notebook App">不知道去哪裡下載 Gemini Notebook App</option>
+            <option value="不會把資料放進 Gemini Notebook">不會把資料放進 Gemini Notebook</option>
+            <option value="只是想請家人陪我一起確認看看">只是想請家人陪我一起確認看看</option>
+          </select>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1.5">將要傳給家人的訊息預覽：</div>
+          <pre id="family-msg-preview" class="whitespace-pre-wrap font-sans text-base leading-relaxed text-[var(--foreground)]"></pre>
+        </div>
+
+        <div class="space-y-2.5">
+          <a id="btn-send-family-line" href="#" target="_blank" rel="noopener noreferrer" class="w-full tap-target py-4 rounded-2xl bg-[var(--success)] text-white font-bold text-lg flex items-center justify-center gap-2 hover:opacity-90">
+            <span>💬</span><span>直接打開 LINE 傳送給家人</span>
+          </a>
+          <button type="button" id="btn-copy-family" class="w-full tap-target py-3.5 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-base flex items-center justify-center gap-2">
+            <span>📋</span><span id="copy-family-label">複製訊息文字（自己貼去 LINE）</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗：中場休息提醒 -->
+  <div id="modal-rest" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border-2 border-[var(--success)] w-full max-w-md rounded-3xl p-6 text-center space-y-4">
+      <div class="text-5xl">🍵</div>
+      <h3 class="text-2xl font-bold" id="rest-title">您已經完成 10 項囉，真棒！</h3>
+      <p class="reader-lead text-[var(--muted-foreground)]">下載 30 項資料需要一點耐心。先放下手機、喝口溫開水、轉轉脖子，休息 1 分鐘再繼續。<strong>您剛剛勾的進度，都已經幫您記住了！</strong></p>
+      <button type="button" data-close="modal-rest" class="w-full tap-target py-4 rounded-2xl bg-[var(--success)] text-white font-bold text-lg">好，我休息一下再繼續</button>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-2xl bg-[var(--foreground)] text-[var(--background)] font-bold text-sm shadow-lg"></div>
+
+  <script>
+    // ---------- 狀態與儲存 ----------
+    const STORAGE_KEY = 'health_helper_guide_v1';
+    let state = {
+      os: 'ios',
+      tab: 'slides',
+      slideIndex: 0,
+      fontScale: '1',
+      ownerName: '王大明',
+      checked: {},
+      filterMode: 'all',
+      restShown10: false,
+      restShown20: false,
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        state = { ...state, ...saved };
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function getFolderName() {
+      const clean = (state.ownerName || '').trim() || '我的';
+      return clean.endsWith('的') ? `${clean}健保資料` : `${clean}的健保資料`;
+    }
+
+    // ---------- 30 項示範清單 ----------
+    const CHECKLIST_GROUPS = [
+      {
+        title: '一、就醫與診斷紀錄（6 項）',
+        desc: '了解過去幾年看過哪些科別與治療。',
+        items: [
+          '西醫門診資料', '中醫門診資料', '牙科健康存摺',
+          '住診（住院）資料', '急診就醫紀錄', '手術紀錄'
+        ]
+      },
+      {
+        title: '二、檢驗、檢查與影像報告（6 項）',
+        desc: '做「三高分析」與「健檢總報告」最重要的資料！',
+        items: [
+          '檢驗（查）結果資料', '影像或病理檢驗（查）報告', 'B、C 型肝炎專區資料',
+          '重要檢驗趨勢紀錄', '癌症篩檢紀錄', '出院病歷摘要'
+        ]
+      },
+      {
+        title: '三、用藥與過敏紀錄（5 項）',
+        desc: '整理慢性病用藥，看診不怕忘記帶藥袋。',
+        items: [
+          '西醫用藥紀錄', '中醫用藥紀錄', '慢性病連續處方箋紀錄',
+          '過敏資料', '跨院重複用藥提示紀錄'
+        ]
+      },
+      {
+        title: '四、預防保健與疫苗（6 項）',
+        desc: '看哪些免費健檢做過了、哪些疫苗可以補打。',
+        items: [
+          '成人預防保健資料', '預防接種（疫苗）存摺', '生理量測紀錄（血壓／血糖等）',
+          '健康檢查與評估紀錄', '肝癌風險預測與腎病評估', '口腔預防保健紀錄'
+        ]
+      },
+      {
+        title: '五、卡證、保費與其他意願（7 項）',
+        desc: '完整保留健保相關個人紀錄，達成 30 項全收藏。',
+        items: [
+          '健保卡狀況及領卡紀錄', '投保紀錄', '保險費計費明細',
+          '保險費繳納明細', '重大傷病證明資料', '器捐或安寧緩和醫療意願',
+          '個人健康存摺基本摘要'
+        ]
+      }
+    ];
+    // 確認剛好 30 項
+    const ALL_ITEMS = CHECKLIST_GROUPS.flatMap((g, gi) => g.items.map((name, ii) => ({ id: `${gi}-${ii}`, name, group: g.title })));
+
+    // ---------- 手機 SVG 示意圖生成器 ----------
+    function phoneShell(screenInner, badgeText = '') {
+      return `
+        <svg viewBox="0 0 260 360" class="w-full h-auto drop-shadow-sm select-none" role="img" aria-label="手機操作示意圖">
+          <rect x="18" y="8" width="224" height="344" rx="34" fill="var(--card)" stroke="var(--foreground)" stroke-opacity="0.28" stroke-width="3.5"/>
+          <rect x="30" y="34" width="200" height="292" rx="18" fill="var(--background)" stroke="var(--border)" stroke-width="1.5"/>
+          <rect x="102" y="18" width="56" height="7" rx="3.5" fill="var(--foreground)" fill-opacity="0.22"/>
+          <circle cx="130" cy="339" r="7" fill="var(--foreground)" fill-opacity="0.16"/>
+          ${screenInner}
+          ${badgeText ? `
+            <rect x="50" y="302" width="160" height="20" rx="10" fill="var(--foreground)" fill-opacity="0.86"/>
+            <text x="130" y="316" text-anchor="middle" fill="var(--background)" font-size="12" font-weight="700">${badgeText}</text>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function hotspot(cx, cy, r, num) {
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ef4444" stroke-width="3.5" class="hotspot-pulse"/>
+        <circle cx="${cx + r * 0.72}" cy="${cy - r * 0.72}" r="11" fill="#ef4444"/>
+        <text x="${cx + r * 0.72}" y="${cy - r * 0.72 + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${num}</text>
+      `;
+    }
+
+    function getSlideVisual(index, os) {
+      const folder = getFolderName();
+      if (index === 0) {
+        return phoneShell(`
+          <rect x="44" y="54" width="172" height="62" rx="14" fill="var(--primary)" fill-opacity="0.14" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="130" y="80" text-anchor="middle" fill="var(--primary)" font-size="15" font-weight="800">健康小助手</text>
+          <text x="130" y="102" text-anchor="middle" fill="var(--foreground)" font-size="12">一步一步陪您整理</text>
+
+          <rect x="44" y="132" width="172" height="48" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="130" y="153" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">準備建立的資料夾</text>
+          <text x="130" y="171" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="800">📁 ${folder.slice(0, 9)}</text>
+
+          <rect x="44" y="196" width="172" height="36" rx="10" fill="var(--success)" fill-opacity="0.15"/>
+          <text x="130" y="219" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">🔒 資料只留在您手機裡</text>
+
+          <rect x="52" y="246" width="156" height="40" rx="14" fill="var(--primary)"/>
+          <text x="130" y="271" text-anchor="middle" fill="var(--primary-foreground)" font-size="14" font-weight="800">我們開始吧</text>
+        `, '安心本機處理・免上傳');
+      }
+      if (index === 1) {
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="38" rx="12" fill="var(--primary)"/>
+          <text x="112" y="58" text-anchor="middle" fill="var(--primary-foreground)" font-size="14" font-weight="800">健康存摺</text>
+          <text x="205" y="59" text-anchor="middle" fill="var(--primary-foreground)" font-size="18" font-weight="800">≡</text>
+          ${hotspot(205, 53, 18, 1)}
+
+          <rect x="86" y="76" width="136" height="164" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+          <text x="154" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">個人專區</text>
+          <line x1="98" y1="112" x2="210" y2="112" stroke="var(--border)"/>
+          <text x="154" y="136" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">就醫紀錄查詢</text>
+          <line x1="98" y1="146" x2="210" y2="146" stroke="var(--border)"/>
+          <rect x="96" y="156" width="116" height="36" rx="10" fill="var(--primary)" fill-opacity="0.16"/>
+          <text x="154" y="179" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="800">下載專區</text>
+          ${hotspot(154, 174, 24, 2)}
+          <text x="154" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">設定與認證</text>
+        `, '點右上「≡」再點下載專區');
+      }
+      if (index === 2) {
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--primary)"/>
+          <text x="130" y="56" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">下載專區（約 30 項）</text>
+
+          <text x="44" y="88" fill="var(--foreground)" font-size="12" font-weight="700">① 選格式：</text>
+          <rect x="44" y="96" width="76" height="30" rx="8" fill="var(--primary)" stroke="var(--primary)"/>
+          <text x="82" y="116" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">✓ PDF</text>
+          <rect x="128" y="96" width="84" height="30" rx="8" fill="var(--card)" stroke="var(--border)"/>
+          <text x="170" y="116" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HTML/JSON</text>
+          ${hotspot(82, 111, 20, 1)}
+
+          <text x="44" y="148" fill="var(--foreground)" font-size="12" font-weight="700">② 勾選資料類別：</text>
+          <rect x="44" y="156" width="172" height="68" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="56" y="177" fill="var(--foreground)" font-size="12">☑ 西醫門診資料</text>
+          <text x="56" y="196" fill="var(--foreground)" font-size="12">☑ 檢驗檢查結果資料</text>
+          <text x="56" y="215" fill="var(--muted-foreground)" font-size="12">… 全部約 30 項</text>
+
+          <rect x="44" y="238" width="172" height="40" rx="12" fill="var(--success)"/>
+          <text x="130" y="263" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">產製下載檔案</text>
+          ${hotspot(130, 258, 22, 2)}
+        `, '記得選 PDF，一次下載完');
+      }
+      if (index === 3) {
+        const isIOS = os === 'ios';
+        const appName = isIOS ? '「檔案」App' : '「檔案管理」';
+        const folderPath = isIOS ? '瀏覽 → 下載項目' : '內部儲存 → Download';
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="130" y="56" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="800">${isIOS ? '🍎 iPhone ' : '🤖 Android '}${appName}</text>
+
+          <rect x="44" y="80" width="172" height="32" rx="10" fill="var(--primary)" fill-opacity="0.14"/>
+          <text x="130" y="100" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="800">位置：${folderPath}</text>
+
+          <rect x="44" y="124" width="172" height="34" rx="8" fill="var(--card)" stroke="var(--border)"/>
+          <text x="56" y="146" fill="var(--foreground)" font-size="12">🔒 門診紀錄_01.pdf</text>
+          <rect x="44" y="164" width="172" height="34" rx="8" fill="var(--card)" stroke="var(--border)"/>
+          <text x="56" y="186" fill="var(--foreground)" font-size="12">🔒 檢驗結果_02.pdf</text>
+          <rect x="44" y="204" width="172" height="34" rx="8" fill="var(--card)" stroke="var(--border)"/>
+          <text x="56" y="226" fill="var(--foreground)" font-size="12">🔒 用藥紀錄_03.pdf</text>
+          <rect x="44" y="244" width="172" height="34" rx="8" fill="var(--card)" stroke="var(--border)"/>
+          <text x="130" y="266" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">… 共約 30 個上鎖檔案</text>
+          ${hotspot(130, 141, 20, 1)}
+        `, isIOS ? '都在藍色的「檔案」裡面' : '都在「Download」資料夾');
+      }
+      if (index === 4) {
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--primary)"/>
+          <text x="130" y="56" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">一次解鎖 30 筆資料</text>
+
+          <rect x="44" y="78" width="172" height="44" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-dasharray="4 3" stroke-width="2"/>
+          <text x="130" y="100" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="800">已一次選取 30 個檔案</text>
+          <text x="130" y="116" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">只在手機裡解密</text>
+
+          <text x="44" y="146" fill="var(--foreground)" font-size="12" font-weight="700">輸入一次身分證字號：</text>
+          <rect x="44" y="154" width="172" height="36" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+          <text x="58" y="177" fill="var(--foreground)" font-size="14" font-weight="800">A123•••••9</text>
+          ${hotspot(194, 172, 16, 1)}
+
+          <rect x="44" y="200" width="172" height="44" rx="10" fill="var(--success)" fill-opacity="0.14" stroke="var(--success)"/>
+          <text x="56" y="218" fill="var(--foreground)" font-size="12" font-weight="700">☑ 預設隱藏敏感個資</text>
+          <text x="56" y="235" fill="var(--muted-foreground)" font-size="12">遮蔽身分證、卡號、住址</text>
+
+          <rect x="44" y="254" width="172" height="38" rx="12" fill="var(--primary)"/>
+          <text x="130" y="278" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">開始一次解鎖</text>
+          ${hotspot(130, 273, 18, 2)}
+        `, '第一個英文字母要大寫！');
+      }
+      if (index === 5) {
+        const isIOS = os === 'ios';
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--success)"/>
+          <text x="130" y="56" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">✓ 全部解鎖完成！</text>
+
+          <rect x="52" y="88" width="156" height="96" rx="18" fill="var(--card)" stroke="var(--success)" stroke-width="2.5"/>
+          <text x="130" y="124" text-anchor="middle" font-size="34">📁</text>
+          <text x="130" y="150" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="800">${folder.slice(0, 10)}</text>
+          <text x="130" y="170" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">共 30 筆乾淨 PDF</text>
+
+          <rect x="44" y="198" width="172" height="34" rx="10" fill="var(--background)" stroke="var(--border)"/>
+          <text x="130" y="220" text-anchor="middle" fill="var(--foreground)" font-size="12">🔓 已解除密碼 &amp; 禁止複製</text>
+
+          <rect x="44" y="244" width="172" height="42" rx="12" fill="var(--primary)"/>
+          <text x="130" y="270" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">${isIOS ? '儲存到「檔案」' : '下載並解壓資料夾'}</text>
+          ${hotspot(130, 265, 20, 1)}
+        `, isIOS ? '點開 zip 會變資料夾' : '存好就能放進 AI');
+      }
+      if (index === 6) {
+        const isIOS = os === 'ios';
+        const storeName = isIOS ? '🍎 App Store' : '🤖 Google Play 商店';
+        const dlBtn = isIOS ? '取得' : '安裝';
+        const devLabel = isIOS ? '開發者：Google' : 'Google LLC';
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="130" y="56" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="800">${storeName}</text>
+
+          <rect x="44" y="80" width="172" height="34" rx="17" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="58" y="102" fill="var(--foreground)" font-size="12" font-weight="700">🔍 Gemini Notebook</text>
+
+          <rect x="44" y="128" width="172" height="106" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.8"/>
+          <rect x="56" y="142" width="44" height="44" rx="12" fill="var(--primary)" fill-opacity="0.16" stroke="var(--primary)"/>
+          <text x="78" y="170" text-anchor="middle" font-size="22">📓</text>
+          <text x="108" y="159" fill="var(--foreground)" font-size="12.5" font-weight="800">Gemini Notebook</text>
+          <text x="108" y="177" fill="var(--success)" font-size="12" font-weight="800">✓ ${devLabel}</text>
+          ${hotspot(148, 173, 18, 1)}
+
+          <rect x="116" y="192" width="88" height="30" rx="15" fill="var(--primary)"/>
+          <text x="160" y="212" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">${dlBtn}（免費）</text>
+          ${hotspot(160, 207, 22, 2)}
+
+          <rect x="44" y="248" width="172" height="40" rx="10" fill="var(--warning)" fill-opacity="0.14"/>
+          <text x="130" y="266" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${isIOS ? 'iPhone 需 iOS 17 以上' : '用現有 Google 帳號登入'}</text>
+          <text x="130" y="281" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">別下載到仿冒付費 App</text>
+        `, '認明 Google 官方免費版！');
+      }
+      if (index === 7) {
+        return phoneShell(`
+          <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--card)" stroke="var(--border)"/>
+          <text x="115" y="56" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="800">Gemini Notebook</text>
+          <text x="200" y="56" text-anchor="middle" font-size="14">🔒</text>
+          ${hotspot(200, 50, 15, 1)}
+
+          <rect x="44" y="82" width="172" height="36" rx="10" fill="var(--primary)" fill-opacity="0.14"/>
+          <text x="130" y="105" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="800">我的健康大管家</text>
+
+          <rect x="44" y="132" width="172" height="42" rx="12" fill="var(--primary)"/>
+          <text x="130" y="158" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">＋ 新增來源（選 PDF）</text>
+          ${hotspot(130, 153, 20, 2)}
+
+          <rect x="44" y="188" width="172" height="58" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="130" y="210" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">目前來源：30 / 50 個</text>
+          <text x="130" y="230" text-anchor="middle" fill="var(--success)" font-size="12">免費版容量很夠用！</text>
+
+          <text x="130" y="274" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">🔒 看到鎖頭才是私人</text>
+        `, '務必確認右上是「鎖頭」');
+      }
+      return phoneShell(`
+        <rect x="30" y="34" width="200" height="34" rx="10" fill="var(--primary)"/>
+        <text x="130" y="56" text-anchor="middle" fill="var(--primary-foreground)" font-size="13" font-weight="800">AI 健康報告產出</text>
+
+        <rect x="44" y="80" width="172" height="40" rx="10" fill="var(--card)" stroke="var(--border)"/>
+        <text x="58" y="105" fill="var(--foreground)" font-size="12" font-weight="700">📊 我的健檢總報告</text>
+        <rect x="44" y="128" width="172" height="40" rx="10" fill="var(--card)" stroke="var(--border)"/>
+        <text x="58" y="153" fill="var(--foreground)" font-size="12" font-weight="700">❤️ 我的三高分析</text>
+        <rect x="44" y="176" width="172" height="40" rx="10" fill="var(--card)" stroke="var(--border)"/>
+        <text x="58" y="201" fill="var(--foreground)" font-size="12" font-weight="700">📝 我要追蹤的事項</text>
+        <rect x="44" y="224" width="172" height="40" rx="10" fill="var(--card)" stroke="var(--border)"/>
+        <text x="58" y="249" fill="var(--foreground)" font-size="12" font-weight="700">💬 下次看診問醫生清單</text>
+        ${hotspot(130, 148, 22, 1)}
+      `, '點「AI 報告示範」複製指令');
+    }
+
+    // ---------- 9 步教學簡報內容（雙系統動態切換） ----------
+    function getSlides(os) {
+      const isIOS = os === 'ios';
+      const folder = getFolderName();
+      return [
+        {
+          badge: '步驟 1／準備開始',
+          duration: '約 25 秒',
+          title: '歡迎使用健康小助手，我們慢慢來',
+          points: [
+            '今天我們一起把「健保快易通」的醫藥資料整理好，讓 AI 幫您翻譯成看得懂的健康報告。',
+            '先在下面輸入您的名字（或暱稱），等一下會幫您建立專屬資料夾。',
+            '請放心：解鎖過程只在您這支手機裡面完成，不會傳到別人的電腦。'
+          ],
+          tip: '💡 <strong>隨時都可以停下來：</strong>每一頁都有「唸給我聽」按鈕，卡住了就點最下面「卡關救急卡」或「請家人幫我看」。',
+          hasOwnerInput: true,
+          voice: '您好，歡迎來到健康小助手。今天我會一步一步陪您，把健保快易通裡面的就醫資料整理起來，再請 AI 幫您做成容易看懂的健康報告。不用緊張，我們慢慢來就好。',
+          visualNote: '柔和大字片頭＋健康小助手插畫；輸入名字時畫面即時示範資料夾名稱變成「王大明的健保資料」。',
+          subtitle: '慢一點沒關係，每一頁都能唸給您聽！'
+        },
+        {
+          badge: '步驟 2／開啟健保快易通',
+          duration: '約 30 秒',
+          title: '打開「健保快易通」進入下載專區',
+          points: [
+            '先點開手機上的「健保快易通」App，進入「健康存摺」。',
+            '登入後，點螢幕<strong>右上角的三條橫線「≡」</strong>。',
+            '在打開的選單裡，往下找到並點選<strong>「下載專區」</strong>。'
+          ],
+          tip: '💡 <strong>還沒登入過怎麼辦？</strong>如果您還沒綁定「手機快速認證」，建議先點下方「請家人幫我看」，請子女幫您完成第一次綁定。',
+          voice: '請先打開手機上的健保快易通 App，點進健康存摺。登入之後，請看螢幕右上角，有三條橫線的圖案，輕輕點它一下。接著在選單裡找到「下載專區」，點進去就可以了。',
+          visualNote: '螢幕錄影紅圈框出右上角「≡」，停頓 2 秒；選單滑出後再紅圈框出「下載專區」。',
+          subtitle: '點右上「≡」→ 點「下載專區」'
+        },
+        {
+          badge: '步驟 3／下載全部約 30 項',
+          duration: '約 40 秒',
+          title: '格式選「PDF」，一次把約 30 項抓齊',
+          points: [
+            '在下載格式那一行，請優先點選<strong>「PDF」</strong>（字最清楚、AI 也讀得最準）。',
+            '依照畫面上的資料類別，把全部<strong>約 30 項醫藥就診資料</strong>逐一勾選並點<strong>「產製下載檔案」</strong>。',
+            '一次全部下載比較久，<strong>每做完 10 項記得喝口水休息一下</strong>，可以搭配上方「✅ 30項清單」打勾才不會漏掉！'
+          ],
+          tip: '⚠️ <strong>畫面寫「檔案產製中」怎麼辦？</strong>這是正常的，健保署正在幫您整理檔案。稍微等 1 到 3 分鐘，再按返回重新整理，就會看到「下載檔案」按鈕囉！',
+          hasChecklistBtn: true,
+          voice: '進到下載專區之後，第一個重點是選檔案格式，請點選 PDF。接下來我們要把裡面大約 30 項的就醫、用藥和檢驗資料都下載下來。東西比較多，不用急著一口氣做完，每抓完 10 項就喝口水休息一下，也可以點我們附上的 30 項清單打勾，就不會忘記抓到哪裡了。',
+          visualNote: '放大 PDF 按鈕打勾；快轉示範勾選多筆資料並按下「產製下載檔案」；畫面右上角出現「已完成 10/30，喝口水吧」小氣泡。',
+          subtitle: '格式選 PDF → 產製下載約 30 項'
+        },
+        {
+          badge: `步驟 4／${isIOS ? 'iPhone 找檔案' : 'Android 找檔案'}`,
+          duration: '約 30 秒',
+          title: isIOS
+            ? '在 iPhone 的「檔案」App 找到剛下載的資料'
+            : '在 Android 的「檔案管理」找到剛下載的資料',
+          points: isIOS
+            ? [
+                '回到 iPhone 桌面，找到並點開<strong>藍色資料夾圖示的「檔案」App</strong>。',
+                '點下方的「瀏覽」→ 再點<strong>「下載項目」</strong>。',
+                '您會看到剛剛下載下來的約 30 個上鎖 PDF 檔案，確認都在裡面就好，<strong>不用一個一個點開輸入密碼！</strong>'
+              ]
+            : [
+                '回到手機桌面，點開<strong>「檔案管理」或「Files」App</strong>。',
+                '點選<strong>「下載」或「Download」資料夾</strong>。',
+                '確認剛剛下載下來的約 30 個上鎖 PDF 檔案都在裡面就好，<strong>千萬不用一個一個手動解鎖！</strong>'
+              ],
+          tip: isIOS
+            ? '💡 <strong>找不到藍色「檔案」App？</strong>在 iPhone 螢幕中間往下滑，輸入「檔案」兩個字就能找到。'
+            : '💡 <strong>找不到「Download」？</strong>打開 Chrome 瀏覽器，點右上角「⋮」→「下載內容」，也能看到所有剛抓好的檔案。',
+          voice: isIOS
+            ? '檔案都下載好了嗎？現在請回到 iPhone 桌面，打開藍色資料夾圖示的「檔案」App，點下面的瀏覽，再點「下載項目」。您會看到剛剛抓好的大約 30 個上鎖檔案都在這裡。記得喔，不用一個一個點開輸入密碼，下一步我們一次幫您全部解鎖。'
+            : '檔案都下載好了嗎？現在請打開 Android 手機裡的「檔案管理」或 Files App，點進「下載」或 Download 資料夾。您會看到剛剛抓好的大約 30 個上鎖檔案都在這裡。不用一個一個點開輸入密碼，下一步我們一次幫您全部解鎖。',
+          visualNote: isIOS
+            ? '特寫藍色 iOS「檔案」圖示 → 點「瀏覽」→ 紅圈標記「下載項目」，展示滿滿 30 個上鎖 PDF。'
+            : '特寫 Android「Files／檔案管理」圖示 → 紅圈標記「Download」，展示滿滿 30 個上鎖 PDF。',
+          subtitle: isIOS ? 'iPhone：藍色「檔案」→「下載項目」' : 'Android：「檔案管理」→「Download」'
+        },
+        {
+          badge: '步驟 5／一次批次解鎖',
+          duration: '約 35 秒',
+          title: '輸入一次身分證字號，30 筆一次解鎖',
+          points: [
+            '未來在健康小助手網頁版裡，點「選擇檔案」，<strong>一次全選那 30 個上鎖檔案</strong>。',
+            '只輸入<strong>一次身分證字號</strong>（<strong>第一個英文字母一定要大寫！</strong>例如 A123456789）。',
+            '我們已<strong>預設幫您勾選「遮蔽身分證字號、健保卡號與完整住址」</strong>，保護您的個資不外流，接著按下「開始一次解鎖」。'
+          ],
+          tip: '🔒 <strong>這一步會不會洩漏個資？</strong>不會！解密與遮蔽完全在您手機的瀏覽器裡面執行，<strong>就算把網路關掉也能解鎖</strong>，資料不會上傳到我們的伺服器。',
+          voice: '這是最輕鬆的一步！在健康小助手裡，把剛剛那 30 個檔案一次全選起來。接著只需要輸入一次您的身分證字號，要特別注意，第一個英文字母一定要大寫喔。為了保護您的隱私，系統已經預設幫您把身分證字號、健保卡號和完整住址遮起來，現在按下開始一次解鎖就可以了。',
+          visualNote: '放大身分證首字大寫鍵盤示意；紅圈標記預設打勾的「遮蔽敏感個資」欄位；進度條從 1/30 順暢跑到 30/30。',
+          subtitle: '首字大寫輸入一次＋預設遮蔽個資'
+        },
+        {
+          badge: '步驟 6／建立專屬資料夾',
+          duration: '約 30 秒',
+          title: `自動打包成「${folder}」`,
+          points: [
+            `解鎖完成後，系統會幫您把 30 個乾淨的 PDF 打包成 <strong>${folder}.zip</strong>（同時移除密碼與「禁止複製」限制）。`,
+            isIOS
+              ? '點下載後選擇<strong>「儲存到檔案」</strong>，再點一下那個 zip 壓縮包，iPhone 就會自動幫您解壓縮變成同名資料夾！'
+              : '點下載後，用手機的「檔案管理」點一下 zip 檔並按<strong>「解壓縮」</strong>，就會出現整理好的同名資料夾！',
+            '為什麼要解除「禁止複製」？因為這樣等一下放進 Gemini Notebook 時，AI 才讀得懂裡面的每一個數字。'
+          ],
+          tip: `✅ <strong>檢查看看：</strong>確認手機裡已經可以看到 <strong>「📁 ${folder}」</strong>，裡面有 30 筆不用密碼就能直接打開的 PDF 檔案。`,
+          voice: `哇，全部解鎖完成了！小助手已經把 30 個檔案都解除密碼，也順便幫您整理成叫做「${folder}」的一包檔案。${isIOS ? '請按儲存到檔案，再輕輕點一下壓縮包，iPhone 就會自動幫您變成一個整齊的資料夾囉。' : '請按解壓縮，手機就會自動幫您變成一個整齊的資料夾囉。'}`,
+          visualNote: '展示鎖頭全部打開的動畫，合成為「王大明的健保資料」資料夾；下方亮起綠色勾勾「已解除禁止複製限制」。',
+          subtitle: `存好「📁 ${folder}」，30 筆都能直接開`
+        },
+        {
+          badge: `步驟 7／下載 ${isIOS ? 'App Store' : 'Google Play'}`,
+          duration: '約 35 秒',
+          title: '先下載免費官方「Gemini Notebook」App',
+          points: isIOS
+            ? [
+                '您可以直接點下方藍色按鈕，自動打開 iPhone 的 <strong>App Store</strong>（或是自己點開 App Store 搜尋 <strong>Gemini Notebook</strong>）。',
+                '<strong>防呆提醒：</strong>下載前一定要看清楚開發者寫著<strong>「Google」</strong>，才是官方免費正版，不要點到其他要付費的仿冒 App！',
+                '點<strong>「取得」</strong>下載完成後，用您平常的 <strong>Google / Gmail 帳號</strong>登入就可以了。'
+              ]
+            : [
+                '您可以直接點下方藍色按鈕，自動打開 <strong>Google Play 商店</strong>（或是自己點開商店搜尋 <strong>Gemini Notebook</strong>）。',
+                '<strong>防呆提醒：</strong>下載前一定要看清楚開發者寫著<strong>「Google LLC」</strong>，才是官方免費正版，不要點到其他要付費的仿冒 App！',
+                '點<strong>「安裝」</strong>下載完成後，用您平常的 <strong>Google / Gmail 帳號</strong>登入就可以了。'
+              ],
+          tip: isIOS
+            ? '💡 <strong>提醒：</strong>iPhone 版需要 <strong>iOS 17 以上</strong>系統。如果手機較舊裝不了，也可以改用 Safari 瀏覽器開網頁版（notebooklm.google.com），免下載也能用！'
+            : '💡 <strong>如果不會打英文？</strong>直接點下面的按鈕跳過去最簡單，或者複製「Gemini Notebook」這兩個英文貼到搜尋欄就好！',
+          hasStoreBtn: true,
+          voice: isIOS
+            ? '在把資料放進去之前，我們先來下載官方的 Gemini Notebook App。最簡單的方法，就是直接點畫面上的藍色按鈕，會帶您到 App Store。要特別注意喔，下載前請確認開發者寫著 Google，這樣才是官方免費正版。點取得下載好以後，用平常的 Google 帳號登入就可以了。如果您的 iPhone 比較舊沒辦法安裝，也可以直接用網頁版喔。'
+            : '在把資料放進去之前，我們先來下載官方的 Gemini Notebook App。最簡單的方法，就是直接點畫面上的藍色按鈕，會帶您到 Google Play 商店。要特別注意喔，下載前請確認開發者寫著 Google LLC，這樣才是官方免費正版。點安裝下載好以後，用平常的 Google 帳號登入就可以了。',
+          visualNote: isIOS
+            ? '特寫 iPhone App Store 搜尋「Gemini Notebook」→ 紅圈框出開發者「Google」→ 再紅圈框出「取得」按鈕；加註「iOS 17+」。'
+            : '特寫 Google Play 搜尋「Gemini Notebook」→ 紅圈框出「Google LLC」→ 再紅圈框出「安裝」按鈕。',
+          subtitle: isIOS ? '認明 Google 官方免費版 → 點「取得」' : '認明 Google LLC 官方免費版 → 點「安裝」'
+        },
+        {
+          badge: '步驟 8／放入 Gemini Notebook',
+          duration: '約 35 秒',
+          title: '打開 Gemini Notebook，把檔案加進「來源」',
+          points: [
+            '打開剛剛裝好的 <strong>Gemini Notebook</strong>，按「＋ 建立新筆記本」，取名例如「我的健康大管家」。',
+            '<strong>檢查隱私：</strong>確認右上角是<strong>「鎖頭 🔒」圖示</strong>，這代表筆記本只有您自己看得到。',
+            `點「<strong>＋ 新增來源</strong>」→ 選擇上傳檔案 → 打開剛建立的 <strong>「${folder}」</strong>，把 30 筆 PDF 全部加進去（免費版上限 50 個，容量很夠用！）。`
+          ],
+          tip: '⚠️ <strong>如果某一個檔案上傳失敗？</strong>通常是原本還鎖著密碼或禁止複製，回去確認有沒有經過步驟 5 的小助手解鎖即可。',
+          voice: '接下來，我們打開剛剛下載好的 Gemini Notebook，按建立新筆記本。第一件事請先看右上角，確認有出現一個鎖頭的圖示，這樣代表只有您自己看得到，最安全。接著點「新增來源」，選取剛剛資料夾裡的 30 個 PDF 檔案，一次放進去就可以了。免費版最多可以放 50 個檔案，所以非常夠用喔。',
+          visualNote: '紅圈特寫右上角「鎖頭」圖示；接著紅圈標記「＋ 新增來源」並上傳 30 筆 PDF，出現「30 / 50」。',
+          subtitle: '確認鎖頭 🔒 → 新增來源 → 選 30 筆 PDF'
+        },
+        {
+          badge: '步驟 9／產出健康報告',
+          duration: '約 35 秒',
+          title: '一鍵複製指令，產出您的 6 大健康報告',
+          points: [
+            '檔案加好後，切到本網頁上方的<strong>「🤖 AI 報告示範」</strong>頁籤。',
+            '選擇想看的報告（例如：<strong>我的健檢總報告、我的三高分析、我要追蹤的事項</strong>），點一下「複製指令」。',
+            '回到 Gemini Notebook 對話框，<strong>長按貼上並送出</strong>，等十幾秒就能看到白話清楚的報告囉！'
+          ],
+          tip: '🩺 <strong>最後一個溫柔提醒：</strong>AI 整理得很方便，但它<strong>不是醫生</strong>。報告可以存起來或印出來，下次看診拿給醫生一起討論，絕對不要自己隨便停藥喔！',
+          hasReportsBtn: true,
+          voice: '恭喜您做到最後一步了！現在只要點開本網頁的「AI 報告示範」頁籤，挑一份您想看的報告，例如健檢總報告或三高分析，按一下複製指令，再回到 Gemini Notebook 貼上送出，AI 就會用清楚的白話文幫您整理好了。最後要提醒您，AI 的報告僅供參考，不能取代醫生的診斷，如果有任何調整藥物的想法，一定要先問您的醫生喔。您做得非常棒！',
+          visualNote: '示範從健康小助手點「複製指令」→ 貼進 Gemini Notebook 對話框 → 出現條列式《我的三高分析》報告；片尾溫柔提示「非醫療診斷，記得諮詢醫師」。',
+          subtitle: '複製指令 → 貼上送出 → 報告完成！'
+        }
+      ];
+    }
+
+    // ---------- 6 大 AI 報告與示範資料 ----------
+    const REPORTS = [
+      {
+        icon: '📊',
+        title: '我的健檢總報告',
+        desc: '把近 3 年門診、住院、檢驗檢查與成人預防保健濃縮成一頁白話總覽。',
+        prompt: `請只根據我上傳的健保健康存摺資料，用「溫暖、白話、適合銀髮長輩閱讀」的繁體中文，幫我整理一份《我的健檢總報告》。
+請依照以下 4 個標題條列回答，每一項數據都要標註「檢查日期」與「來源檔名」，若資料中沒有提到請直接說「目前資料中未見紀錄」，不要自行猜測：
+1. 近 3 年主要就醫科別與重要診斷摘要（有無住院或手術）
+2. 歷次檢驗結果中的「正常項目」與「偏高／偏低紅字項目」
+3. 我目前做過的成人預防保健或癌症篩檢紀錄
+4. 用 3 句溫柔的話總結我目前的整體健康重點
+
+文末請加上提醒：「本報告由 AI 依據個人資料整理，僅供參考與就醫討論，非醫療診斷。」`,
+        demo: `【虛構示範預覽 — 王大明 先生】
+• 近 3 年主要就醫：家醫科（高血壓追蹤，每 3 個月回診）、眼科（白內障追蹤）、牙科（洗牙）。近 3 年無住院或手術紀錄。
+• 偏高／需留意的指標：
+  - 低密度膽固醇 (LDL)：142 mg/dL（2026/05/12，偏高，參考值 < 130）
+  - 空腹血糖：108 mg/dL（2026/05/12，偏高邊緣）
+• 正常項目：肝功能 (GOT/GPT)、腎功能 (eGFR 78) 皆在參考範圍內。
+• 總結：目前肝腎狀況穩定，重點放在「血脂偏高與空腹血糖邊緣」，配合規律回診與飲食調整即可。`
+      },
+      {
+        icon: '❤️',
+        title: '我的三高分析',
+        desc: '專門抓出所有血壓、血糖、血脂的歷次數字，做成年表與上升／下降趨勢。',
+        prompt: `請只根據我上傳的健康存摺檢驗與生理量測資料，幫我做一份《我的三高分析（血壓、血糖、血脂）》。
+請分別用清楚的表格列出以下數值的「歷次紀錄與日期變化」：
+1. 血壓（收縮壓／舒張壓）
+2. 血糖（空腹血糖、糖化血色素 HbA1c）
+3. 血脂（總膽固醇、低密度膽固醇 LDL、高密度膽固醇 HDL、三酸甘油酯 TG）
+
+接著請用長輩看得懂的白話文回答：
+• 哪一個指標最近在變好？哪一個指標最近升高了？
+• 每次數值請標註資料日期，若某項目完全沒有紀錄請說明。
+• 絕對不要幫我診斷疾病或建議停藥，文末加註非醫療診斷提醒。`,
+        demo: `【虛構示範預覽 — 歷次變化表】
+指標｜2025/05｜2025/11｜2026/05｜趨勢
+• 空腹血糖｜102｜105｜108｜↗ 緩步微升（需留意）
+• 糖化血色素｜5.7%｜5.8%｜5.9%｜↗ 接近糖尿病前期上限
+• LDL 壞膽固醇｜155｜148｜142｜↘ 有在進步！仍略高於 130
+• 三酸甘油酯｜132｜125｜118｜↘ 保持良好
+
+白話解讀：您的壞膽固醇有穩定往下降，這很棒！但血糖這一年有慢慢往上走的趨勢，下次看診可以請醫師一起評估。`
+      },
+      {
+        icon: '📝',
+        title: '我要追蹤的事項',
+        desc: '整理定期回診時間、可能重複開立的藥品，以及還沒做的免費篩檢。',
+        prompt: `請根據我上傳的健康存摺資料，幫我列出《我要追蹤的事項》檢核清單，使用繁體中文白話條列：
+1. 需要持續定期追蹤的慢性病或偏高數值（標註最後一次檢查日期）
+2. 依紀錄時間推算，可能已經到期或快要到期可以安排的預防保健／疫苗／篩檢項目（例如：年度成人健檢、流感／肺炎鏈球菌疫苗、大腸癌／口腔篩檢等，請說明資料中上次施作日期）
+3. 紀錄中是否有「不同醫院開出相似藥品」或「連續處方箋」需要特別請醫師核對的地方？
+4. 若資料不足以判斷到期時間，請溫柔註明「請與衛生所或主治醫師確認」。`,
+        demo: `【虛構示範預覽】
+☐ 血糖與血脂複檢：上次抽血為 2026/05/12，可留意半年後是否安排複檢。
+☐ 成人預防保健：資料顯示上次檢查在 2024 年，可能已可再安排免費健檢，請向診所確認。
+☐ 季節性疫苗：尚未見今年度流感疫苗紀錄，秋冬可詢問診所施打時間。
+☐ 用藥核對：家醫科與心臟科紀錄皆出現相似血壓藥名，建議下次把兩邊藥單一起給醫師看。`
+      },
+      {
+        icon: '💬',
+        title: '下次看診問醫生清單',
+        desc: '產生 5 個具體、好開口的問題，印出來或拿著手機直接給醫生看。',
+        prompt: `我下次準備去看醫生。請根據我上傳的健康存摺中的「偏高／異常數值」、「最近就醫原因」和「正在服用的藥物」，幫我整理出《下次看診問醫生清單》，最多 5 個最重要、最容易開口詢問的問題。
+每個問題請包含：
+• 要問醫生的白話句子（可以直接照著唸給醫生聽）
+• 為什麼想問這個問題（附上對應的日期與數值）
+請特別做成方便手機截圖或印出來帶去診間的簡潔格式，並提醒我攜帶目前所有藥袋。`,
+        demo: `【虛構示範預覽 — 帶去診間問醫生】
+1. 「醫生您好，我的空腹血糖從去年的 102 升到今年的 108，我現在需要做什麼調整，或多久要再抽血？」
+2. 「我的壞膽固醇從 155 降到 142 了，目前的藥物或飲食需要繼續維持嗎？」
+3. 「我有同時看家醫科和眼科，請問目前吃的血壓藥會影響眼睛的藥水嗎？」
+4. 「我今年需要補打流感或帶狀皰疹疫苗嗎？」
+5. 「如果平常偶爾覺得頭暈，我要不要先在家早晚量血壓記下來帶給您看？」`
+      },
+      {
+        icon: '💊',
+        title: '我的用藥與過敏小卡',
+        desc: '彙整常備藥、藥名、疑似用途與過敏史，做成緊急時也看得懂的小卡。',
+        prompt: `請根據我上傳的健康存摺用藥與過敏資料，幫我整理一份《我的用藥與過敏小卡》。
+請包含：
+1. 過敏紀錄（藥物或食物過敏，若無紀錄請寫「目前健康存摺中無登錄過敏紀錄，但仍建議自行確認」）
+2. 最近 6 個月內持續或重複出現的藥品清單（表格列出：藥品名稱、開立院所、最近一次日期、常見一般用途註記）
+3. 提醒注意事項：請明確提醒 AI 註記的藥品用途僅供參考，實際服藥方式與劑量必須以藥袋與醫師／藥師指示為準，切勿自行停藥或增減。`,
+        demo: `【虛構示範預覽 — 隨身用藥與過敏小卡】
+⚠️ 過敏史：紀錄中標示「無已知藥物過敏（最後確認 2026/05）」。
+💊 近期常用處方（依最近 6 個月紀錄）：
+• 脈優錠（Norvasc）｜○○家醫診所｜最近開立 2026/08｜一般常見於血壓控制
+• 立普妥（Lipitor）｜○○醫院｜最近開立 2026/08｜一般常見於血脂控制
+＊實際劑量與吃藥時間請一律以藥袋與醫師說明為準。`
+      },
+      {
+        icon: '🥗',
+        title: '飲食與生活小建議',
+        desc: '針對偏高指標，提供溫和、做得到、不逼迫人的台灣日常飲食與活動建議。',
+        prompt: `請根據我上傳的健康存摺中的數值重點（例如三高、腎功能、骨質、尿酸等），用非常溫柔、鼓勵、不責備的語氣，提供適合台灣銀髮長輩日常做得到的《飲食與生活小建議》。
+請注意：
+1. 給 4–5 個「小改變就好」的具體例子（例如外食點麵、早起散步、喝水量），不要講難懂的營養學名詞。
+2. 絕對要優先考量資料中的限制（例如若有腎功能偏低或糖尿病，要特別註明需與醫師／營養師確認飲食限制）。
+3. 文末請溫柔提醒：如有慢性病，任何飲食或運動計畫都請先與主治醫師討論。`,
+        demo: `【虛構示範預覽 — 輕鬆做得到的 4 個小改變】
+1. 🍚 澱粉少兩口、青菜多兩口：因為血糖微微往上走，吃便當時白飯先分一點出去，多夾一份深綠色青菜。
+2. 🍲 喝湯少喝最後那半碗：血壓和血脂保養從少鹽少油開始，喝湯撈料為主、湯喝幾口就好。
+3. 🚶 飯後慢慢散步 15 分鐘：不用快跑，在家附近公園走一圈，對飯後血糖很有幫助！
+4. 💧 每天備好一壺溫開水：放在沙發旁邊，想到就喝兩口。`
+      }
+    ];
+
+    // ---------- 救急卡內容 ----------
+    function getSosItems(os) {
+      const isIOS = os === 'ios';
+      return [
+        {
+          q: '1. 輸入身分證字號卻說「密碼錯誤」？',
+          a: '請檢查 3 件事：① <strong>第一個英文字母一定要大寫</strong>（如 A，不是 a）② 前後不要多打空白鍵 ③ 數字 0 不要打成英文字母 O。'
+        },
+        {
+          q: '2. 健保快易通一直顯示「檔案產製中」？',
+          a: '這是健保署正在幫您打包資料，很正常！請等 1～3 分鐘，按左上角返回上一頁再點進「下載專區」重新整理，就會出現「下載檔案」按鈕囉。'
+        },
+        {
+          q: `3. 下載完了，但我找不到檔案跑去哪？（${isIOS ? 'iPhone' : 'Android'}）`,
+          a: isIOS
+            ? '請回到桌面，找到<strong>藍色資料夾圖示的「檔案」App</strong> → 點右下「瀏覽」→ 點「<strong>下載項目</strong>」。找不到 App 時，在螢幕中間往下滑搜尋「檔案」。'
+            : '請打開手機裡的<strong>「檔案管理」或「Files」App</strong> → 點「<strong>下載／Download</strong>」。或是開 Chrome 瀏覽器點右上「⋮」→「下載內容」。'
+        },
+        {
+          q: '4. 檔案丟進 Gemini Notebook 出現錯誤怎麼辦？',
+          a: '最常見原因有兩個：① <strong>檔案還鎖著密碼</strong> ② <strong>原始 PDF 有「禁止複製」保護</strong>。請確認該檔案有先經過健康小助手「一次解鎖」（步驟 5–6）再重新上傳。'
+        },
+        {
+          q: '5. 把健保資料放進電腦/AI 會不會外流？',
+          a: '解鎖步驟 100% 在您自己手機完成，且<strong>預設遮蔽身分證字號、健保卡號與完整住址</strong>。在 Gemini Notebook 也請務必確認右上角是<strong>「鎖頭 🔒」私人圖示</strong>，不要按到公開分享。'
+        },
+        {
+          q: '6. 找不到 Gemini Notebook，或怕載到要錢的仿冒 App？',
+          a: isIOS
+            ? '請直接回到<strong>第 7 步</strong>點藍色官方按鈕前往 App Store；或自行搜尋「Gemini Notebook」並確認開發者為 <strong>Google</strong>（免費版就夠用；需 iOS 17 以上）。'
+            : '請直接回到<strong>第 7 步</strong>點藍色官方按鈕前往 Google Play 商店；或自行搜尋「Gemini Notebook」並確認開發者為 <strong>Google LLC</strong>（免費版就夠用）。'
+        }
+      ];
+    }
+
+    // ---------- 語音朗讀（Web Speech API） ----------
+    let isSpeaking = false;
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (_) {}
+      isSpeaking = false;
+      updateSpeakUI();
+    }
+
+    function updateSpeakUI() {
+      const label = document.getElementById('speak-label');
+      const stopBtn = document.getElementById('btn-stop-speak');
+      if (isSpeaking) {
+        label.textContent = '正在唸給您聽…';
+        stopBtn.classList.remove('hidden');
+      } else {
+        label.textContent = '唸給我聽';
+        stopBtn.classList.add('hidden');
+      }
+    }
+
+    function speakText(text) {
+      const notice = document.getElementById('tts-notice');
+      notice.classList.add('hidden');
+      if (!('speechSynthesis' in window)) {
+        notice.textContent = '提醒：這個瀏覽器目前不支援語音朗讀功能，建議用手機 Chrome 或 Safari 開啟，或直接閱讀大字說明。';
+        notice.classList.remove('hidden');
+        return;
+      }
+      stopSpeech();
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = parseFloat(document.getElementById('tts-rate').value || '0.82');
+        utter.pitch = 1.02;
+        const voices = window.speechSynthesis.getVoices();
+        const twVoice = voices.find(v => /zh[-_]TW/i.test(v.lang)) || voices.find(v => /zh/i.test(v.lang));
+        if (twVoice) utter.voice = twVoice;
+        utter.onend = () => { isSpeaking = false; updateSpeakUI(); };
+        utter.onerror = () => { isSpeaking = false; updateSpeakUI(); };
+        isSpeaking = true;
+        updateSpeakUI();
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        notice.textContent = '提醒：語音暫時無法播放，您可以再按一次或直接看畫面大字說明。';
+        notice.classList.remove('hidden');
+        isSpeaking = false;
+        updateSpeakUI();
+      }
+    }
+
+    // ---------- 工具函式 ----------
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    async function copyText(text, okMsg = '已複製到剪貼簿！') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(okMsg);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg);
+        } catch (__) {
+          showToast('請長按文字手動複製');
+        }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ---------- 畫面渲染 ----------
+    function applyFontScale() {
+      document.documentElement.style.setProperty('--reader-scale', state.fontScale);
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const active = btn.dataset.font === String(state.fontScale);
+        btn.className = `font-btn px-2 py-1 rounded-lg text-xs font-semibold transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+    }
+
+    function renderOSButtons() {
+      const isIOS = state.os === 'ios';
+      document.getElementById('btn-ios').className = `flex-1 tap-target px-3 py-2 rounded-xl border-2 text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+        isIOS
+          ? 'border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]'
+          : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+      }`;
+      document.getElementById('btn-android').className = `flex-1 tap-target px-3 py-2 rounded-xl border-2 text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+        !isIOS
+          ? 'border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]'
+          : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+      }`;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.className = `tab-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'
+        }`;
+      });
+      ['slides', 'checklist', 'script', 'reports'].forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', state.tab !== id);
+      });
+    }
+
+    function renderSlide() {
+      const slides = getSlides(state.os);
+      const total = slides.length;
+      if (state.slideIndex < 0) state.slideIndex = 0;
+      if (state.slideIndex >= total) state.slideIndex = total - 1;
+      const s = slides[state.slideIndex];
+      const isIOS = state.os === 'ios';
+
+      document.getElementById('slide-counter').textContent = `第 ${state.slideIndex + 1} 步，共 ${total} 步`;
+      document.getElementById('slide-os-tag').textContent = isIOS ? '🍎 iPhone 專用畫面' : '🤖 Android 專用畫面';
+      document.getElementById('slide-progress-bar').style.width = `${((state.slideIndex + 1) / total) * 100}%`;
+
+      const dotsEl = document.getElementById('slide-dots');
+      dotsEl.innerHTML = slides.map((_, idx) => `
+        <button type="button" data-goto="${idx}" class="flex-1 h-2.5 rounded-full transition ${
+          idx === state.slideIndex
+            ? 'bg-[var(--primary)]'
+            : idx < state.slideIndex
+              ? 'bg-[var(--success)]/70'
+              : 'bg-[var(--border)]'
+        }" aria-label="跳到第 ${idx + 1} 步"></button>
+      `).join('');
+      dotsEl.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          state.slideIndex = parseInt(btn.dataset.goto, 10);
+          saveState();
+          renderSlide();
+        });
+      });
+
+      document.getElementById('slide-badge').textContent = s.badge;
+      document.getElementById('slide-duration').textContent = `影片建議：${s.duration}`;
+      document.getElementById('slide-title').textContent = s.title;
+      document.getElementById('slide-visual').innerHTML = getSlideVisual(state.slideIndex, state.os);
+
+      // 額外互動區（第 1 頁命名資料夾 / 第 3 頁清單跳轉 / 第 8 頁報告跳轉）
+      const extraEl = document.getElementById('slide-extra');
+      if (s.hasOwnerInput) {
+        extraEl.classList.remove('hidden');
+        extraEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-[var(--primary)]/8 border border-[var(--primary)]/30 space-y-2">
+            <label for="owner-name-input" class="block text-sm font-bold">先填名字，預覽專屬資料夾名稱：</label>
+            <input id="owner-name-input" type="text" value="${escapeHtml(state.ownerName)}" maxlength="12" placeholder="例如：王大明、爸爸"
+              class="w-full tap-target px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-base font-semibold" />
+            <div class="text-sm text-[var(--muted-foreground)]">資料夾名稱會自動變成：<strong id="folder-name-preview" class="text-[var(--foreground)]">📁 ${escapeHtml(getFolderName())}</strong></div>
+          </div>
+        `;
+        document.getElementById('owner-name-input').addEventListener('input', (e) => {
+          state.ownerName = e.target.value;
+          saveState();
+          document.getElementById('folder-name-preview').textContent = `📁 ${getFolderName()}`;
+          document.getElementById('slide-visual').innerHTML = getSlideVisual(0, state.os);
+        });
+      } else if (s.hasChecklistBtn) {
+        extraEl.classList.remove('hidden');
+        const doneCount = Object.values(state.checked).filter(Boolean).length;
+        extraEl.innerHTML = `
+          <button type="button" id="jump-checklist" class="w-full tap-target py-3.5 px-4 rounded-2xl bg-[var(--success)]/15 border-2 border-[var(--success)] text-[var(--foreground)] font-bold text-base flex items-center justify-center gap-2">
+            <span>✅</span><span>打開 30 項下載檢核清單（已完成 ${doneCount}/30）</span>
+          </button>
+        `;
+        document.getElementById('jump-checklist').addEventListener('click', () => switchTab('checklist'));
+      } else if (s.hasStoreBtn) {
+        const storeUrl = isIOS
+          ? 'https://apps.apple.com/tw/app/gemini-notebook/id6737527615'
+          : 'https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind&hl=zh_TW';
+        extraEl.classList.remove('hidden');
+        extraEl.innerHTML = `
+          <div class="space-y-2.5">
+            <a href="${storeUrl}" target="_blank" rel="noopener noreferrer" class="w-full tap-target py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-base flex items-center justify-center gap-2 hover:opacity-90">
+              <span>📲</span><span>${isIOS ? '點我開啟 App Store 下載（免費）' : '點我開啟 Google Play 下載（免費）'}</span>
+            </a>
+            <button type="button" id="copy-app-name" class="w-full tap-target py-3 px-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] font-bold text-sm flex items-center justify-center gap-1.5">
+              <span>📋</span><span>複製英文名稱「Gemini Notebook」方便搜尋</span>
+            </button>
+          </div>
+        `;
+        document.getElementById('copy-app-name').addEventListener('click', () => {
+          copyText('Gemini Notebook', '已複製「Gemini Notebook」！去商店貼上搜尋即可');
+        });
+      } else if (s.hasReportsBtn) {
+        extraEl.classList.remove('hidden');
+        extraEl.innerHTML = `
+          <button type="button" id="jump-reports" class="w-full tap-target py-3.5 px-4 rounded-2xl bg-[var(--primary)]/15 border-2 border-[var(--primary)] text-[var(--primary)] font-bold text-base flex items-center justify-center gap-2">
+            <span>🤖</span><span>直接前往複製 6 大 AI 報告指令</span>
+          </button>
+        `;
+        document.getElementById('jump-reports').addEventListener('click', () => switchTab('reports'));
+      } else {
+        extraEl.classList.add('hidden');
+        extraEl.innerHTML = '';
+      }
+
+      document.getElementById('slide-points').innerHTML = s.points.map(p => `
+        <li class="flex items-start gap-2.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] text-xs font-bold shrink-0 mt-1">•</span>
+          <span>${p}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('slide-tip').innerHTML = s.tip;
+
+      document.getElementById('slide-script-content').innerHTML = `
+        <div><strong class="text-[var(--primary)]">🎥 畫面與標記：</strong><span>${s.visualNote}</span></div>
+        <div><strong class="text-[var(--primary)]">🔤 螢幕大字幕：</strong><span>「${s.subtitle}」</span></div>
+        <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <strong class="text-[var(--primary)] block mb-1">🎙️ 慢速國語旁白逐字稿：</strong>
+          <p class="leading-relaxed">${s.voice}</p>
+        </div>
+      `;
+
+      document.getElementById('btn-prev').disabled = state.slideIndex === 0;
+      const nextBtn = document.getElementById('btn-next');
+      const nextLabel = document.getElementById('next-label');
+      if (state.slideIndex === total - 1) {
+        nextLabel.textContent = '去看 AI 報告指令';
+        nextBtn.disabled = false;
+      } else {
+        nextLabel.textContent = '下一步';
+        nextBtn.disabled = false;
+      }
+    }
+
+    function renderChecklist() {
+      const doneCount = ALL_ITEMS.filter(item => state.checked[item.id]).length;
+      document.getElementById('tab-check-badge').textContent = `${doneCount}/30`;
+      document.getElementById('check-big-count').textContent = `${doneCount} / 30`;
+      document.getElementById('check-progress-bar').style.width = `${(doneCount / 30) * 100}%`;
+
+      document.getElementById('filter-all').className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${
+        state.filterMode === 'all' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--card)]'
+      }`;
+      document.getElementById('filter-todo').className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${
+        state.filterMode === 'todo' ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--card)]'
+      }`;
+
+      const container = document.getElementById('checklist-groups');
+      let globalIdx = 0;
+      container.innerHTML = CHECKLIST_GROUPS.map((g, gi) => {
+        const rows = g.items.map((name, ii) => {
+          globalIdx++;
+          const id = `${gi}-${ii}`;
+          const done = !!state.checked[id];
+          if (state.filterMode === 'todo' && done) return '';
+          return `
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition tap-target ${
+              done
+                ? 'bg-[var(--success)]/12 border-[var(--success)]/40'
+                : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]'
+            }">
+              <input type="checkbox" data-check-id="${id}" ${done ? 'checked' : ''} class="w-6 h-6 accent-[var(--success)] shrink-0" />
+              <span class="flex-1 reader-text font-semibold ${done ? 'line-through opacity-70' : ''}">
+                <span class="text-xs text-[var(--muted-foreground)] mr-1.5 tabular-nums">${String(globalIdx).padStart(2, '0')}</span>${name}
+              </span>
+              <span class="text-xs font-bold ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? '已完成' : '待下載'}</span>
+            </label>
+          `;
+        }).filter(Boolean).join('');
+
+        if (!rows) return '';
+        const gDone = g.items.filter((_, ii) => state.checked[`${gi}-${ii}`]).length;
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-lg font-bold">${g.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] tabular-nums">${gDone}/${g.items.length}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">${g.desc}</p>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('') || `<div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-8 text-center space-y-2"><div class="text-4xl">🎉</div><div class="text-xl font-bold">全部 30 項都完成囉！</div><p class="text-sm text-[var(--muted-foreground)]">太厲害了，現在可以回到圖卡步驟 4 準備一次解鎖。</p></div>`;
+
+      container.querySelectorAll('[data-check-id]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.checked[cb.dataset.checkId] = cb.checked;
+          const count = ALL_ITEMS.filter(item => state.checked[item.id]).length;
+          if (cb.checked && count === 10 && !state.restShown10) {
+            state.restShown10 = true;
+            document.getElementById('rest-title').textContent = '您已經完成 10 項囉，真棒！';
+            document.getElementById('modal-rest').classList.remove('hidden');
+          } else if (cb.checked && count === 20 && !state.restShown20) {
+            state.restShown20 = true;
+            document.getElementById('rest-title').textContent = '哇！已完成 20 項，只剩最後 10 項！';
+            document.getElementById('modal-rest').classList.remove('hidden');
+          } else if (cb.checked && count === 30) {
+            showToast('🎉 太棒了！全部 30 項都下載完成了！');
+          }
+          saveState();
+          renderChecklist();
+        });
+      });
+    }
+
+    function renderScripts() {
+      const isIOS = state.os === 'ios';
+      const slides = getSlides(state.os);
+      document.getElementById('script-os-name').textContent = isIOS ? 'iPhone (iOS)' : 'Android';
+      document.getElementById('script-list').innerHTML = slides.map((s, idx) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-base">鏡頭 ${idx + 1}｜${s.title}</div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] font-semibold">${s.duration}</span>
+          </div>
+          <div class="text-sm space-y-1.5">
+            <div><strong class="text-[var(--primary)]">畫面與紅圈標記：</strong>${s.visualNote}</div>
+            <div><strong class="text-[var(--primary)]">大字幕：</strong>${s.subtitle}</div>
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] leading-relaxed">
+              <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1">旁白逐字稿（慢速國語）</div>
+              ${s.voice}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReports() {
+      document.getElementById('reports-list').innerHTML = REPORTS.map((r, idx) => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold flex items-center gap-2"><span>${r.icon}</span><span>${r.title}</span></h3>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">${r.desc}</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(r.prompt)}</div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-copy-report="${idx}" class="flex-1 tap-target px-4 py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm sm:text-base flex items-center justify-center gap-1.5">
+              <span>📋</span><span>一鍵複製這個指令</span>
+            </button>
+            <button type="button" data-toggle-demo="${idx}" class="tap-target px-4 py-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] font-bold text-sm">
+              👀 看示範報告
+            </button>
+          </div>
+
+          <div id="report-demo-${idx}" class="hidden p-4 rounded-2xl bg-[var(--success)]/10 border border-[var(--success)]/35 text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(r.demo)}</div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('[data-copy-report]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = REPORTS[parseInt(btn.dataset.copyReport, 10)];
+          copyText(r.prompt, `已複製《${r.title}》指令！貼去 Gemini Notebook 即可`);
+        });
+      });
+      document.querySelectorAll('[data-toggle-demo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.dataset.toggleDemo;
+          const el = document.getElementById(`report-demo-${idx}`);
+          const hidden = el.classList.toggle('hidden');
+          btn.textContent = hidden ? '👀 看示範報告' : '收起示範報告';
+        });
+      });
+    }
+
+    function renderSos() {
+      document.getElementById('sos-content').innerHTML = getSosItems(state.os).map(item => `
+        <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-base">${item.q}</div>
+          <div class="text-sm text-[var(--muted-foreground)] leading-relaxed">${item.a}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateFamilyPreview() {
+      const osLabel = state.os === 'ios' ? 'iPhone' : 'Android';
+      const slides = getSlides(state.os);
+      const safeIdx = Math.min(Math.max(state.slideIndex, 0), slides.length - 1);
+      const stepTitle = slides[safeIdx].title;
+      const doneCount = ALL_ITEMS.filter(item => state.checked[item.id]).length;
+      const issue = document.getElementById('family-issue').value;
+      const msg = `我現在在用「健康小助手」整理健保快易通的資料，稍微卡住了，有空可以幫我看一下嗎？\n\n• 手機類型：${osLabel}\n• 目前停在：第 ${safeIdx + 1} 步（${stepTitle}）\n• 30 項清單進度：已完成 ${doneCount} / 30 項\n• 卡住原因：${issue}\n\n謝謝你！慢慢來沒關係～`;
+      document.getElementById('family-msg-preview').textContent = msg;
+      const lineBtn = document.getElementById('btn-send-family-line');
+      if (lineBtn) lineBtn.href = `https://line.me/R/msg/text/?${encodeURIComponent(msg)}`;
+      return msg;
+    }
+
+    function switchTab(tab) {
+      stopSpeech();
+      state.tab = tab;
+      saveState();
+      renderTabs();
+      if (tab === 'checklist') renderChecklist();
+      if (tab === 'script') renderScripts();
+      if (tab === 'slides') renderSlide();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      applyFontScale();
+      renderOSButtons();
+      renderTabs();
+      renderSlide();
+      renderChecklist();
+      renderScripts();
+      renderReports();
+      renderSos();
+      updateFamilyPreview();
+    }
+
+    // ---------- 事件綁定 ----------
+    document.querySelectorAll('.font-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fontScale = btn.dataset.font;
+        saveState();
+        applyFontScale();
+      });
+    });
+
+    document.getElementById('btn-ios').addEventListener('click', () => {
+      stopSpeech();
+      state.os = 'ios';
+      saveState();
+      renderOSButtons();
+      renderSlide();
+      renderScripts();
+      renderSos();
+      updateFamilyPreview();
+      showToast('已切換為 iPhone 教學版本');
+    });
+
+    document.getElementById('btn-android').addEventListener('click', () => {
+      stopSpeech();
+      state.os = 'android';
+      saveState();
+      renderOSButtons();
+      renderSlide();
+      renderScripts();
+      renderSos();
+      updateFamilyPreview();
+      showToast('已切換為 Android 教學版本');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.slideIndex > 0) {
+        stopSpeech();
+        state.slideIndex--;
+        saveState();
+        renderSlide();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      stopSpeech();
+      const total = getSlides(state.os).length;
+      if (state.slideIndex < total - 1) {
+        state.slideIndex++;
+        saveState();
+        renderSlide();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        switchTab('reports');
+      }
+    });
+
+    document.getElementById('btn-speak').addEventListener('click', () => {
+      const s = getSlides(state.os)[state.slideIndex];
+      speakText(s.voice);
+    });
+    document.getElementById('btn-stop-speak').addEventListener('click', stopSpeech);
+
+    document.getElementById('filter-all').addEventListener('click', () => {
+      state.filterMode = 'all'; saveState(); renderChecklist();
+    });
+    document.getElementById('filter-todo').addEventListener('click', () => {
+      state.filterMode = 'todo'; saveState(); renderChecklist();
+    });
+    document.getElementById('btn-reset-checks').addEventListener('click', () => {
+      if (confirm('確定要清除所有已打勾的項目，重新開始嗎？')) {
+        state.checked = {};
+        state.restShown10 = false;
+        state.restShown20 = false;
+        saveState();
+        renderChecklist();
+        showToast('已清除清單，可重新勾選');
+      }
+    });
+
+    document.getElementById('btn-copy-all-script').addEventListener('click', () => {
+      const osLabel = state.os === 'ios' ? 'iPhone (iOS)' : 'Android';
+      const slides = getSlides(state.os);
+      const full = `【健康小助手教學影片｜${osLabel} 版 慢速國語旁白逐字稿】\n\n` +
+        slides.map((s, i) => `鏡頭 ${i + 1}（${s.duration}）${s.title}\n畫面：${s.visualNote}\n大字幕：${s.subtitle}\n旁白：${s.voice}\n`).join('\n');
+      copyText(full, `已複製全部 ${osLabel} 版腳本逐字稿！`);
+    });
+
+    document.getElementById('btn-open-sos').addEventListener('click', () => {
+      renderSos();
+      document.getElementById('modal-sos').classList.remove('hidden');
+    });
+    document.getElementById('btn-open-family').addEventListener('click', () => {
+      updateFamilyPreview();
+      document.getElementById('modal-family').classList.remove('hidden');
+    });
+    document.getElementById('family-issue').addEventListener('change', updateFamilyPreview);
+    document.getElementById('btn-copy-family').addEventListener('click', () => {
+      const msg = updateFamilyPreview();
+      copyText(msg, '已複製訊息！現在去 LINE 貼給家人即可');
+    });
+
+    document.getElementById('btn-share-line').addEventListener('click', () => {
+      const href = window.location.href || '';
+      const isPublicUrl = /^https?:\/\//i.test(href) && !/localhost|127\.0\.0\.1/i.test(href);
+      if (isPublicUrl) {
+        const text = `分享給您「健康小助手」銀髮友善教學！大字＋語音一步步整理健保資料、下載 Gemini Notebook 產出健康報告：\n${href}`;
+        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('目前為本機預覽檔，發布成公開網址後就能一鍵傳到 LINE！');
+      }
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.add('hidden');
+      });
+    });
+
+    ['modal-sos', 'modal-family', 'modal-rest'].forEach(id => {
+      const modal = document.getElementById(id);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+    });
+
+    // 初始化
+    renderAll();
+  </script>
+</body>
+</html>
